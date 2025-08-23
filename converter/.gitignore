@@ -1,0 +1,20 @@
+# Python virtual environment
+venv/
+
+# Uploads and converted files
+uploads/
+converted/
+
+# Byte-compiled / cache files
+__pycache__/
+*.pyc
+
+# System files
+.DS_Store
+Thumbs.db
+converter/converted/
+converter/uploads/
+*.pdf
+*.docx
+*.pptx
+*.xlsx
