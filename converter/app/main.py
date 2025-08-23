@@ -4,24 +4,17 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
 import shutil
-import tempfile
 import logging
-from .converters import convert_file_auto  # ensure this import works
+from .converters import convert_file_auto
 
-# ------------------------------
 # Logging
-# ------------------------------
 logging.basicConfig(level=logging.INFO)
 
-# ------------------------------
 # App setup
-# ------------------------------
 app = FastAPI(title="File to PDF Converter")
-
-# Base directory (absolute paths)
 BASE_DIR = Path(__file__).resolve().parent
 
-# Ensure necessary folders exist
+# Ensure folders exist
 UPLOADS_DIR = BASE_DIR / "uploads"
 CONVERTED_DIR = BASE_DIR / "converted"
 UPLOADS_DIR.mkdir(exist_ok=True)
@@ -31,13 +24,12 @@ CONVERTED_DIR.mkdir(exist_ok=True)
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
-# ------------------------------
-# Routes
-# ------------------------------
+# Home route
 @app.get("/")
 async def home(request: Request):
     return templates.TemplateResponse("index.html", {"request": request})
 
+# Convert route
 @app.post("/convert")
 async def convert(files: list[UploadFile] = File(...)):
     logging.info(f"Received {len(files)} files for conversion")
@@ -51,7 +43,7 @@ async def convert(files: list[UploadFile] = File(...)):
             tmp_path = UPLOADS_DIR / file.filename
             with open(tmp_path, "wb") as f:
                 shutil.copyfileobj(file.file, f)
-            
+
             # Convert the file
             converted_path = convert_file_auto(str(tmp_path))
             converted_files.append(converted_path)
@@ -61,5 +53,4 @@ async def convert(files: list[UploadFile] = File(...)):
             logging.error(f"Conversion failed for {file.filename}: {e}")
             raise HTTPException(status_code=500, detail=f"Conversion failed for {file.filename}: {e}")
 
-    # Return the first converted file as example
     return FileResponse(converted_files[0], media_type="application/pdf")
